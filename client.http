@@ -8,7 +8,7 @@ POST http://127.0.0.1:8000/api/v1/login_check
 accept: application/json
 Content-Type: application/x-www-form-urlencoded
 
-email = matheus%40gmail.com &
+email = vieir4ndo%40gmail.com &
 password = 1234
 
 ###
@@ -22,7 +22,7 @@ password = 1234
 #  }'
 POST http://localhost:8000/api/v1/results
 Content-Type: application/json
-Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3NjcxMDgxNjYsImV4cCI6MTc2NzExNTM2Niwicm9sZXMiOlsiUk9MRV9VU0VSIl0sInVzZXJuYW1lIjoibWF0aGV1c0BnbWFpbC5jb20iLCJpZCI6MiwiZW1haWwiOiJtYXRoZXVzQGdtYWlsLmNvbSJ9.BlKh0YiSpSVxAjXktV7MT8iEYC-7MJWO-jfl45plm_h-KuRXbakyhTCogipH8BJgQumlUsx3zmudo7tdtNCgcA
+Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3NjcxMjU1NjksImV4cCI6MTc2NzEzMjc2OSwicm9sZXMiOlsiUk9MRV9VU0VSIl0sInVzZXJuYW1lIjoibWF0aGV1c0BnbWFpbC5jb20iLCJpZCI6MiwiZW1haWwiOiJtYXRoZXVzQGdtYWlsLmNvbSJ9.RfcapR8WmMoPAIsGUbSqt_Ugl_U3egfAjIDV1T7Y82cFLM-khilIt9oWHopaxaTmLCZARnNDzom8E5Aab8y0IA
 
 {
     "result": "2",
@@ -30,3 +30,6 @@ Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3NjcxMDgxN
 }
 
 ###
+
+DELETE http://localhost:8000/api/v1/results/1
+Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3NjcxMjU2ODksImV4cCI6MTc2NzEzMjg4OSwicm9sZXMiOlsiUk9MRV9BRE1JTiIsIlJPTEVfVVNFUiJdLCJ1c2VybmFtZSI6InZpZWlyNG5kb0BnbWFpbC5jb20iLCJpZCI6MSwiZW1haWwiOiJ2aWVpcjRuZG9AZ21haWwuY29tIn0.4_c8eoQQW2uuGxWI5q27b3bVaydeAcym18bjwXmq3jnbyazAu7_7VB6OgkMEQarKz1-RuxvNITxge8YMPz7PRw

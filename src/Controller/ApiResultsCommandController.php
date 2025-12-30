@@ -56,7 +56,7 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
         }
 
         if (in_array(Result::USER_ATTR, $postData->keys(), true) && $isAdmin != null){
-            return Utils::errorMessage(Response::HTTP_UNPROCESSABLE_ENTITY, null, $format);
+            return Utils::errorMessage(Response::HTTP_FORBIDDEN, null, $format);
         }
 
         $user_exist = !empty($postData->get(Result::USER_ATTR)) ? $this->entityManager
@@ -94,10 +94,44 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
         throw new NotImplementedException();
     }
 
+    /**
+     * @see ApiResultsCommandInterface::deleteAction()
+     */
+    #[Route(
+        path: "/{id}.{_format}",
+        name: 'delete',
+        requirements: [
+            'id' => "\d+",
+            '_format' => "json|xml"
+        ],
+        defaults: [ '_format' => null ],
+        methods: [Request::METHOD_DELETE],
+    )]
     public function deleteAction(Request $request, int $id): Response
     {
-        // TODO: Implement deleteAction() method.
-        throw new NotImplementedException();
+        $format = Utils::getFormat($request);
+        if ($response = $this->checkAuthUser($format)) {
+            return $response;
+        }
+
+        /** @var Result $result */
+        $result = $this->entityManager
+            ->getRepository(Result::class)
+            ->find($id);
+
+        if (!$result instanceof Result) {   // 404 - Not Found
+            return Utils::errorMessage(Response::HTTP_NOT_FOUND, null, $format);
+        }
+
+        $isAdmin = $this->checkRoleAdmin($format);
+        if ($this->getUser()->getId() != $result->getUser()->getId() && $isAdmin != null){
+            return Utils::errorMessage(Response::HTTP_FORBIDDEN, null, $format);
+        }
+
+        $this->entityManager->remove($result);
+        $this->entityManager->flush();
+
+        return Utils::apiResponse(Response::HTTP_NO_CONTENT);
     }
 
     private function checkAuthUser(string $format): ?Response
