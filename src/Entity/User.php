@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 // use Hateoas\Configuration\Annotation as Hateoas;
 use JetBrains\PhpStorm\ArrayShape;
@@ -70,6 +72,12 @@ class User implements UserInterface, JWTUserInterface, PasswordUpgraderInterface
     protected string $password;
 
     /**
+     * @var Collection<int, Result>
+     */
+    #[ORM\OneToMany(targetEntity: Result::class, mappedBy: 'user', orphanRemoval: true)]
+    private Collection $results;
+
+    /**
      * User constructor.
      * @param string $email
      * @param string $password
@@ -80,6 +88,7 @@ class User implements UserInterface, JWTUserInterface, PasswordUpgraderInterface
         $this->email = $email;
         $this->roles = $roles;
         $this->setPassword($password);
+        $this->results = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -190,5 +199,35 @@ class User implements UserInterface, JWTUserInterface, PasswordUpgraderInterface
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
         // Implement upgradePassword() method.
+    }
+
+    /**
+     * @return Collection<int, Result>
+     */
+    public function getResults(): Collection
+    {
+        return $this->results;
+    }
+
+    public function addResult(Result $result): static
+    {
+        if (!$this->results->contains($result)) {
+            $this->results->add($result);
+            $result->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeResult(Result $result): static
+    {
+        if ($this->results->removeElement($result)) {
+            // set the owning side to null (unless already changed)
+            if ($result->getUser() === $this) {
+                $result->setUser(null);
+            }
+        }
+
+        return $this;
     }
 }
