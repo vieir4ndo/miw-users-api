@@ -7,7 +7,7 @@ use Symfony\Component\HttpFoundation\{Request, Response};
 /**
  * Interface ApiUsersQueryInterface
  *
- * @package App\Controller
+ * @package App\Controller\Interfaces
  *
  */
 interface ApiUsersQueryInterface

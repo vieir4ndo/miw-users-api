@@ -1,0 +1,32 @@
+###
+# curl -X 'POST'
+#  'https://127.0.0.1:8000/api/v1/login_check'
+#  -H 'accept: application/json'
+#  -H 'Content-Type: application/x-www-form-urlencoded'
+#  -d 'email=vieir4ndo%40gmail.com&password=1234'
+POST http://127.0.0.1:8000/api/v1/login_check
+accept: application/json
+Content-Type: application/x-www-form-urlencoded
+
+email = matheus%40gmail.com &
+password = 1234
+
+###
+###
+# curl -X POST http://localhost:8000/api/v1/results
+#  -H "Content-Type: application/json"
+#  -d '{
+#    "result": 1,
+#    "time": "2024-12-12 13:00:00",
+#    "user_id": 1
+#  }'
+POST http://localhost:8000/api/v1/results
+Content-Type: application/json
+Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3NjcxMDgxNjYsImV4cCI6MTc2NzExNTM2Niwicm9sZXMiOlsiUk9MRV9VU0VSIl0sInVzZXJuYW1lIjoibWF0aGV1c0BnbWFpbC5jb20iLCJpZCI6MiwiZW1haWwiOiJtYXRoZXVzQGdtYWlsLmNvbSJ9.BlKh0YiSpSVxAjXktV7MT8iEYC-7MJWO-jfl45plm_h-KuRXbakyhTCogipH8BJgQumlUsx3zmudo7tdtNCgcA
+
+{
+    "result": "2",
+    "time": "2025-01-30T14:30:00"
+}
+
+###

@@ -8,6 +8,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: ResultRepository::class)]
 class Result
 {
+    public final const string RESULT_ATTR = 'result';
+    public final const string TIME_ATTR = 'time';
+    public final const string USER_ATTR = 'user_id';
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

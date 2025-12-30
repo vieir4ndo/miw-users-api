@@ -7,7 +7,7 @@ use Symfony\Component\HttpFoundation\{Request, Response};
 /**
  * Class ApiUsersController
  *
- * @package App\Controller
+ * @package App\Controller\Interfaces
  *
  */
 interface ApiUsersCommandInterface

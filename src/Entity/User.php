@@ -74,7 +74,7 @@ class User implements UserInterface, JWTUserInterface, PasswordUpgraderInterface
     /**
      * @var Collection<int, Result>
      */
-    #[ORM\OneToMany(targetEntity: Result::class, mappedBy: 'user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Result::class, mappedBy: 'user', orphanRemoval: true, cascade: ['persist', 'remove'])]
     private Collection $results;
 
     /**
