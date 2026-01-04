@@ -26,16 +26,16 @@ interface ApiResultsCommandInterface
      * _Notes_: Updates the Result identified by <code>id</code>.
      *
      * @param Request $request request
-     * @param int $id Result id
+     * @param int $resultId Result id
      */
-    public function putAction(Request $request, int $id): Response;
+    public function putAction(Request $request, int $resultId): Response;
 
     /**
      * **DELETE** Action<br><br>
      * Summary: Removes the Result resource.<br>
      * _Notes_: Deletes the Result identified by <code>id</code>.
      *
-     * @param int $id Result id
+     * @param int $resultId Result id
      */
-    public function deleteAction(Request $request, int $id): Response;
+    public function deleteAction(Request $request, int $resultId): Response;
 }
