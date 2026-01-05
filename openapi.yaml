@@ -9,6 +9,21 @@ servers:
     description: 'MiW Production server (uses live data)'
 paths:
   '/api/v1/results.{_format}':
+    get:
+      tags:
+        - Results
+      summary: 'Get Results'
+      operationId: 1d6520c6bbc6c197e0f3f3fe0048c9c8
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      security:
+        -
+          bearerAuth: []
     post:
       tags:
         - Results
@@ -43,6 +58,21 @@ paths:
           description: Forbidden
         '201':
           description: Created
+      security:
+        -
+          bearerAuth: []
+    head:
+      tags:
+        - Results
+      summary: 'Get Results'
+      operationId: 2b82a9d93844cfa848038f0ea9d3f45c
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
       security:
         -
           bearerAuth: []

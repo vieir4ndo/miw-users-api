@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Entity\Result;
-use App\Entity\User;
 use App\Utility\Utils;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -36,6 +35,92 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
      *
      * @throws JsonException
      */
+    #[OA\Get(
+        path: ApiResultsQueryInterface::RUTA_API . '.{_format}',
+        summary: 'Get Results',
+        security: [['bearerAuth' => []]],
+        tags: ['Results'],
+        parameters: [
+            new OA\Parameter(
+                name: "sort",
+                description: "Sort order of the results ASC / DESC",
+                in: "path",
+                required: false,
+                schema: new OA\Schema(
+                    type: "string",
+                    format: "string",
+                )
+            ),
+            new OA\Parameter(
+                name: "limit",
+                description: "Maximum number of results",
+                in: "path",
+                required: false,
+                schema: new OA\Schema(
+                    type: "integer",
+                    format: "integer",
+                )
+            ),
+            new OA\Parameter(
+                name: "page",
+                description: "Page number",
+                in: "path",
+                required: false,
+                schema: new OA\Schema(
+                    type: "integer",
+                    format: "integer",
+                )
+            )
+        ],
+        responses: [
+            new OA\Response(response: 200, description: "OK"),
+            new OA\Response(response: 401, description: 'Unauthorized'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+        ]
+    )]
+    #[OA\Head(
+        path: ApiResultsQueryInterface::RUTA_API . '.{_format}',
+        summary: 'Get Results',
+        security: [['bearerAuth' => []]],
+        tags: ['Results'],
+        parameters: [
+            new OA\Parameter(
+                name: "sort",
+                description: "Sort order of the results ASC / DESC",
+                in: "path",
+                required: false,
+                schema: new OA\Schema(
+                    type: "string",
+                    format: "string",
+                )
+            ),
+            new OA\Parameter(
+                name: "limit",
+                description: "Maximum number of results",
+                in: "path",
+                required: false,
+                schema: new OA\Schema(
+                    type: "integer",
+                    format: "integer",
+                )
+            ),
+            new OA\Parameter(
+                name: "page",
+                description: "Page number",
+                in: "path",
+                required: false,
+                schema: new OA\Schema(
+                    type: "integer",
+                    format: "integer",
+                )
+            )
+        ],
+        responses: [
+            new OA\Response(response: 200, description: "OK"),
+            new OA\Response(response: 401, description: 'Unauthorized'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+        ]
+    )]
     #[Route(
         path: ".{_format}/{sort?id}",
         name: 'cget',
@@ -58,9 +143,22 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
         }
 
         $order = strval($request->attributes->get('sort'));
-        $results = $this->entityManager
-            ->getRepository(Result::class)
-            ->findBy([], [ $order => 'ASC' ]);
+
+        $page = (int) $request->query->get('page', 1);
+        $limit = (int) $request->query->get('limit', 10); // Limite padrão de 10 resultados por página
+        $offset = ($page - 1) * $limit;
+
+        $isAdmin = $this->checkRoleAdmin($format);
+
+        if ($isAdmin !== null) {
+            $results = $this->entityManager
+                ->getRepository(Result::class)
+                ->findBy([], [$order => 'ASC'], $limit, $offset);
+        } else {
+            $results = $this->entityManager
+                ->getRepository(Result::class)
+                ->findBy(['user' => $this->getUser()], [$order => 'ASC'], $limit, $offset);
+        }
 
         if (empty($results)) {
             return Utils::errorMessage(Response::HTTP_NOT_FOUND, null, $format);    // 404
@@ -153,6 +251,8 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
             ]
         );
     }
+
+
 
     /**
      * @see ApiResultsQueryController::optionsAction()
