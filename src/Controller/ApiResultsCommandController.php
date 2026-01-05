@@ -52,8 +52,25 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
     }
 
     #[OA\Post(
-        path: ApiResultsQueryInterface::RUTA_API . "/.{_format}",
+        path: ApiResultsQueryInterface::RUTA_API,
         summary: 'Create Result',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            description: 'The data to be submitted.',
+            required: true,
+            content: [
+                new OA\JsonContent(
+                    required: ['result', 'time'],
+                    properties: [
+                        new OA\Property(property: 'result', type: 'integer', example: 10),
+                        new OA\Property(property: 'time', type: 'string', example: "2025-01-30T14:30:00"),
+                        new OA\Property(property: 'user_id', type: 'integer', example: 1),
+                    ],
+                    type: 'object'
+                )
+            ]
+        ),
+        tags: ['Results'],
         responses: [
             new OA\Response(response: 400, description: 'Bad Request'),
             new OA\Response(response: 401, description: 'Unauthorized'),
@@ -125,8 +142,37 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
      *
      */
     #[OA\Put(
-        path: ApiResultsQueryInterface::RUTA_API . "/{id}.{_format}",
+        path: ApiResultsQueryInterface::RUTA_API . "/{resultId}",
         summary: 'Update Result',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            description: 'The data to be submitted.',
+            required: true,
+            content: [
+                new OA\JsonContent(
+                    required: ['result', 'time'],
+                    properties: [
+                        new OA\Property(property: 'result', type: 'integer', example: 10),
+                        new OA\Property(property: 'time', type: 'string', example: "2025-01-30T14:30:00"),
+                        new OA\Property(property: 'user_id', type: 'integer', example: 1),
+                    ],
+                    type: 'object'
+                )
+            ]
+        ),
+        tags: ['Results'],
+        parameters: [
+            new OA\Parameter(
+                name: "resultId",
+                description: "Numeric ID of the result",
+                in: "path",
+                required: true,
+                schema: new OA\Schema(
+                    type: "integer",
+                    format: "int64"
+                )
+            )
+        ],
         responses: [
             new OA\Response(response: 400, description: 'Bad Request'),
             new OA\Response(response: 401, description: 'Unauthorized'),
@@ -136,10 +182,10 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
         ]
     )]
     #[Route(
-        path: "/{id}.{_format}",
+        path: "/{resultId}.{_format}",
         name: 'put',
         requirements: [
-            'id' => "\d+",
+            'resultId' => "\d+",
             '_format' => "json|xml"
         ],
         defaults: ['_format' => null],
@@ -170,10 +216,8 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
 
         if (!in_array(Result::RESULT_ATTR, $postData->keys(), true) ||
             !in_array(Result::TIME_ATTR, $postData->keys(), true) ||
-            !in_array($postData->get(Result::USER_ATTR), $postData->keys(), true) ||
-            empty($postData->get(Result::USER_ATTR)) || empty($postData->get(Result::TIME_ATTR)) || empty($postData->get(Result::USER_ATTR))
-        ) {
-            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Missing parameters", $format);
+            empty($postData->get(Result::RESULT_ATTR)) || empty($postData->get(Result::TIME_ATTR))) {
+            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Missing paramethers", $format);
         }
 
         $user_exist = !empty($postData->get(Result::USER_ATTR)) ? $this->entityManager
@@ -204,8 +248,22 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
      * @see ApiResultsCommandInterface::deleteAction()
      */
     #[OA\Delete(
-        path: ApiResultsQueryInterface::RUTA_API . "/{id}.{_format}",
+        path: ApiResultsQueryInterface::RUTA_API . "/{resultId}",
         summary: 'Delete Result',
+        security: [['bearerAuth' => []]],
+        tags: ['Results'],
+        parameters: [
+            new OA\Parameter(
+                name: "resultId",
+                description: "Numeric ID of the result",
+                in: "path",
+                required: true,
+                schema: new OA\Schema(
+                    type: "integer",
+                    format: "int64"
+                )
+            )
+        ],
         responses: [
             new OA\Response(response: 401, description: 'Unauthorized'),
             new OA\Response(response: 403, description: 'Forbidden'),
@@ -214,10 +272,10 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
         ]
     )]
     #[Route(
-        path: "/{id}.{_format}",
+        path: "/{resultId}.{_format}",
         name: 'delete',
         requirements: [
-            'id' => "\d+",
+            'resultId' => "\d+",
             '_format' => "json|xml"
         ],
         defaults: ['_format' => null],

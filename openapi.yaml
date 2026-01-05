@@ -1,0 +1,134 @@
+openapi: 3.0.0
+info:
+  title: '🏛️ MiW REST api'
+  description: '[UPM] MiW REST api'
+  version: 2.1.5
+servers:
+  -
+    url: 'http://127.0.0.1:8000/api/v1'
+    description: 'MiW Production server (uses live data)'
+paths:
+  /api/v1/results:
+    post:
+      tags:
+        - Results
+      summary: 'Create Result'
+      operationId: 108b556bf340f3163d039a2ab1b7956f
+      requestBody:
+        description: 'The data to be submitted.'
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - result
+                - time
+              properties:
+                result:
+                  type: integer
+                  example: 10
+                time:
+                  type: string
+                  example: '2025-01-30T14:30:00'
+                user_id:
+                  type: integer
+                  example: 1
+              type: object
+      responses:
+        '400':
+          description: 'Bad Request'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '201':
+          description: Created
+      security:
+        -
+          bearerAuth: []
+  '/api/v1/results/{resultId}':
+    put:
+      tags:
+        - Results
+      summary: 'Update Result'
+      operationId: 4bcc13386968332aaba1edecc31617bb
+      parameters:
+        -
+          name: resultId
+          in: path
+          description: 'Numeric ID of the result'
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        description: 'The data to be submitted.'
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - result
+                - time
+              properties:
+                result:
+                  type: integer
+                  example: 10
+                time:
+                  type: string
+                  example: '2025-01-30T14:30:00'
+                user_id:
+                  type: integer
+                  example: 1
+              type: object
+      responses:
+        '400':
+          description: 'Bad Request'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: 'Not Found'
+        '200':
+          description: OK
+      security:
+        -
+          bearerAuth: []
+    delete:
+      tags:
+        - Results
+      summary: 'Delete Result'
+      operationId: 7f665acee0cb3da6a63e431ec80dc545
+      parameters:
+        -
+          name: resultId
+          in: path
+          description: 'Numeric ID of the result'
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: 'Not Found'
+        '204':
+          description: 'No Content'
+      security:
+        -
+          bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: 'JWT authorization header using the Bearer scheme. Example: "Authorization: Bearer {token}"'
+      bearerFormat: JWT
+      scheme: bearer
+tags:
+  -
+    name: Results
+    description: Results

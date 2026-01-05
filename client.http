@@ -22,10 +22,10 @@ password = 1234
 #  }'
 POST http://localhost:8000/api/v1/results
 Content-Type: application/json
-Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3NjcxMjU1NjksImV4cCI6MTc2NzEzMjc2OSwicm9sZXMiOlsiUk9MRV9VU0VSIl0sInVzZXJuYW1lIjoibWF0aGV1c0BnbWFpbC5jb20iLCJpZCI6MiwiZW1haWwiOiJtYXRoZXVzQGdtYWlsLmNvbSJ9.RfcapR8WmMoPAIsGUbSqt_Ugl_U3egfAjIDV1T7Y82cFLM-khilIt9oWHopaxaTmLCZARnNDzom8E5Aab8y0IA
+Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3Njc2MTAzMjcsImV4cCI6MTc2NzYxNzUyNywicm9sZXMiOlsiUk9MRV9BRE1JTiIsIlJPTEVfVVNFUiJdLCJ1c2VybmFtZSI6InZpZWlyNG5kb0BnbWFpbC5jb20iLCJpZCI6MSwiZW1haWwiOiJ2aWVpcjRuZG9AZ21haWwuY29tIn0.hv6zK8bNYxK2FK0kaDHKzq9JRWssREhkuZDnlC_CKmZhqF0-ESQN7DahDucki0xhGEDMHYwkL8LX9eXSQlGAFw
 
 {
-    "result": "2",
+    "result": 2,
     "time": "2025-01-30T14:30:00"
 }
 
@@ -33,3 +33,15 @@ Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3NjcxMjU1N
 
 DELETE http://localhost:8000/api/v1/results/1
 Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3NjcxMjU2ODksImV4cCI6MTc2NzEzMjg4OSwicm9sZXMiOlsiUk9MRV9BRE1JTiIsIlJPTEVfVVNFUiJdLCJ1c2VybmFtZSI6InZpZWlyNG5kb0BnbWFpbC5jb20iLCJpZCI6MSwiZW1haWwiOiJ2aWVpcjRuZG9AZ21haWwuY29tIn0.4_c8eoQQW2uuGxWI5q27b3bVaydeAcym18bjwXmq3jnbyazAu7_7VB6OgkMEQarKz1-RuxvNITxge8YMPz7PRw
+
+###
+
+PUT http://localhost:8000/api/v1/results/6
+Content-Type: application/json
+Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3Njc2MTAzMjcsImV4cCI6MTc2NzYxNzUyNywicm9sZXMiOlsiUk9MRV9BRE1JTiIsIlJPTEVfVVNFUiJdLCJ1c2VybmFtZSI6InZpZWlyNG5kb0BnbWFpbC5jb20iLCJpZCI6MSwiZW1haWwiOiJ2aWVpcjRuZG9AZ21haWwuY29tIn0.hv6zK8bNYxK2FK0kaDHKzq9JRWssREhkuZDnlC_CKmZhqF0-ESQN7DahDucki0xhGEDMHYwkL8LX9eXSQlGAFw
+
+{
+    "result": 10,
+    "time": "2025-01-30T14:30:00",
+    "user_id": 2
+}
