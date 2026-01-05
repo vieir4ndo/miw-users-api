@@ -8,12 +8,12 @@ servers:
     url: 'http://127.0.0.1:8000/api/v1'
     description: 'MiW Production server (uses live data)'
 paths:
-  /api/v1/results:
+  '/api/v1/results.{_format}':
     post:
       tags:
         - Results
       summary: 'Create Result'
-      operationId: 108b556bf340f3163d039a2ab1b7956f
+      operationId: bc115e2d82743f94b02f29af5f5c676d
       requestBody:
         description: 'The data to be submitted.'
         required: true
@@ -46,12 +46,29 @@ paths:
       security:
         -
           bearerAuth: []
-  '/api/v1/results/{resultId}':
+  '/api/v1/results/{resultId}.{_format}':
+    get:
+      tags:
+        - Results
+      summary: 'Get Result'
+      operationId: 07fa7b209781d48c31187716675f9da2
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: 'Not Found'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      security:
+        -
+          bearerAuth: []
     put:
       tags:
         - Results
       summary: 'Update Result'
-      operationId: 4bcc13386968332aaba1edecc31617bb
+      operationId: cb2b4a7b8312dc21476dc5f6cbe02041
       parameters:
         -
           name: resultId
@@ -99,7 +116,7 @@ paths:
       tags:
         - Results
       summary: 'Delete Result'
-      operationId: 7f665acee0cb3da6a63e431ec80dc545
+      operationId: f854892b4bbaf3ec91e7817dd3a75547
       parameters:
         -
           name: resultId
@@ -118,6 +135,34 @@ paths:
           description: 'Not Found'
         '204':
           description: 'No Content'
+      security:
+        -
+          bearerAuth: []
+    options:
+      tags:
+        - Results
+      summary: 'Options Result'
+      operationId: 156b64df483087a9e4d38d4d85f54121
+      responses:
+        '204':
+          description: 'No Content'
+      security:
+        -
+          bearerAuth: []
+    head:
+      tags:
+        - Results
+      summary: 'Get Head Result'
+      operationId: 7dcc1cb39a229c47e4c1313a22a1478e
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: 'Not Found'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
       security:
         -
           bearerAuth: []

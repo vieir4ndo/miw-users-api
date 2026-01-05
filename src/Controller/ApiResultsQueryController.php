@@ -3,12 +3,14 @@
 namespace App\Controller;
 
 use App\Entity\Result;
+use App\Entity\User;
 use App\Utility\Utils;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use OpenApi\Attributes as OA;
 
 /**
  * Class ApiResultsQueryController
@@ -21,6 +23,7 @@ use Symfony\Component\Routing\Attribute\Route;
 )]
 class ApiResultsQueryController extends AbstractController implements ApiResultsQueryInterface
 {
+    private const string ROLE_ADMIN = 'ROLE_ADMIN';
     private const string HEADER_CACHE_CONTROL = 'Cache-Control';
     private const string HEADER_ALLOW = 'Allow';
 
@@ -80,6 +83,30 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
      *
      * @throws JsonException
      */
+    #[OA\Get(
+        path: ApiResultsQueryInterface::RUTA_API . '/{resultId}.{_format}',
+        summary: 'Get Result',
+        security: [['bearerAuth' => []]],
+        tags: ['Results'],
+        responses: [
+            new OA\Response(response: 200, description: "OK"),
+            new OA\Response(response: 404, description: 'Not Found'),
+            new OA\Response(response: 401, description: 'Unauthorized'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+        ]
+    )]
+    #[OA\Head(
+        path: ApiResultsQueryInterface::RUTA_API . '/{resultId}.{_format}',
+        summary: 'Get Head Result',
+        security: [['bearerAuth' => []]],
+        tags: ['Results'],
+        responses: [
+            new OA\Response(response: 200, description: "OK"),
+            new OA\Response(response: 404, description: 'Not Found'),
+            new OA\Response(response: 401, description: 'Unauthorized'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+        ]
+    )]
     #[Route(
         path: "/{resultId}.{_format}",
         name: 'get',
@@ -109,6 +136,11 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
         if (!$result instanceof Result) {
             return Utils::errorMessage(Response::HTTP_NOT_FOUND, null, $format);    // 404
         }
+        $isAdmin = $this->checkRoleAdmin($format);
+
+        if ($result->getUser()->getId() !== $this->getUser()->getId() && $isAdmin != null) {
+            return Utils::errorMessage(Response::HTTP_FORBIDDEN, null, $format);
+        }
 
         return Utils::apiResponse(
             Response::HTTP_OK,
@@ -125,6 +157,15 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
     /**
      * @see ApiResultsQueryController::optionsAction()
      */
+    #[OA\Options(
+        path: ApiResultsQueryInterface::RUTA_API . '/{resultId}.{_format}',
+        summary: 'Options Result',
+        security: [['bearerAuth' => []]],
+        tags: ['Results'],
+        responses: [
+            new OA\Response(response: 204, description: "No Content"),
+        ]
+    )]
     #[Route(
         path: "/{resultId}.{_format}",
         name: 'options',
@@ -150,5 +191,18 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
                 self::HEADER_CACHE_CONTROL => 'public, inmutable'
             ]
         );
+    }
+
+    private function checkRoleAdmin(string $format): ?Response
+    {
+        if (!$this->isGranted(self::ROLE_ADMIN)) {
+            return Utils::errorMessage(
+                Response::HTTP_FORBIDDEN,
+                'FORBIDDEN: you don\'t have permission to access',
+                $format
+            );
+        }
+
+        return null;
     }
 }

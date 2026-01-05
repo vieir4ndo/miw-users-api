@@ -52,7 +52,7 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
     }
 
     #[OA\Post(
-        path: ApiResultsQueryInterface::RUTA_API,
+        path: ApiResultsQueryInterface::RUTA_API . '.{_format}',
         summary: 'Create Result',
         security: [['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
@@ -142,7 +142,7 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
      *
      */
     #[OA\Put(
-        path: ApiResultsQueryInterface::RUTA_API . "/{resultId}",
+        path: ApiResultsQueryInterface::RUTA_API . "/{resultId}.{_format}",
         summary: 'Update Result',
         security: [['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
@@ -248,7 +248,7 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
      * @see ApiResultsCommandInterface::deleteAction()
      */
     #[OA\Delete(
-        path: ApiResultsQueryInterface::RUTA_API . "/{resultId}",
+        path: ApiResultsQueryInterface::RUTA_API . "/{resultId}.{_format}",
         summary: 'Delete Result',
         security: [['bearerAuth' => []]],
         tags: ['Results'],
