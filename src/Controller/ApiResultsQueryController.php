@@ -42,7 +42,7 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
             '_format' => "json|xml"
         ],
         defaults: [ '_format' => 'json' ],
-        methods: [ Request::METHOD_GET, Request::METHOD_HEAD ],
+        methods: [ Request::METHOD_GET ],
     )]
     public function cgetAction(Request $request): Response
     {
@@ -90,14 +90,12 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
 
         return Utils::apiResponse(
             Response::HTTP_OK,
-            ($request->isMethod(Request::METHOD_GET))
-                ? [
+            [
                     'results' => array_map(fn ($u) =>  ['result' => $u], ResultDto::createFromResultArray($results)),
                     'page' => $page,
                     'limit' => $limit,
                     'count' => $count
-                ]
-                : null,
+            ],
             $format,
             [
                 self::HEADER_CACHE_CONTROL => 'private'
@@ -118,7 +116,7 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
             '_format' => "json|xml"
         ],
         defaults: [ '_format' => 'json' ],
-        methods: [ Request::METHOD_GET, Request::METHOD_HEAD ],
+        methods: [ Request::METHOD_GET ],
     )]
     public function getAction(Request $request, int $resultId): Response
     {
@@ -147,17 +145,13 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
 
         return Utils::apiResponse(
             Response::HTTP_OK,
-            ($request->isMethod(Request::METHOD_GET))
-                ? [ Result::RESULT_ATTR => new ResultDto($result) ]  // GET method
-                : null,                         // HEAD method
+                [ Result::RESULT_ATTR => new ResultDto($result) ],  // GET method
             $format,
             [
                 self::HEADER_CACHE_CONTROL => 'private',
             ]
         );
     }
-
-
 
     /**
      * @see ApiResultsQueryController::optionsAction()

@@ -270,7 +270,7 @@ paths:
             tags:
                 - Results
             summary: 'Get Results'
-            operationId: 1d6520c6bbc6c197e0f3f3fe0048c9c8
+            operationId: api_get_results
             parameters:
                 -
                     name: order
@@ -316,7 +316,7 @@ paths:
             tags:
                 - Results
             summary: 'Create Result'
-            operationId: bc115e2d82743f94b02f29af5f5c676d
+            operationId: api_create_result
             requestBody:
                 description: 'The data to be submitted.'
                 required: true
@@ -353,52 +353,22 @@ paths:
             security:
                 -
                     MiWApiSecurity: []
-        head:
+        options:
             tags:
                 - Results
-            summary: 'Get Results'
-            operationId: 2b82a9d93844cfa848038f0ea9d3f45c
-            parameters:
-                -
-                    name: order
-                    in: query
-                    description: 'Order of the results ASC / DESC'
-                    required: false
-                    schema:
-                        type: string
-                        format: string
-                -
-                    name: limit
-                    in: query
-                    description: 'Maximum number of results'
-                    required: false
-                    schema:
-                        type: integer
-                        format: integer
-                -
-                    name: page
-                    in: query
-                    description: 'Page number'
-                    required: false
-                    schema:
-                        type: integer
-                        format: integer
+            summary: 'Options Result'
+            operationId: api_results_options
             responses:
-                '200':
-                    description: OK
-                '401':
-                    $ref: '#/components/responses/401_Unauthorized_Response'
-                '403':
-                    $ref: '#/components/responses/403_Forbidden_Response'
+                '204':
+                    description: 'No Content'
             security:
-                -
-                    MiWApiSecurity: []
+                -   MiWApiSecurity: [ ]
     /results/{resultId}:
         get:
             tags:
                 - Results
             summary: 'Get Result'
-            operationId: 07fa7b209781d48c31187716675f9da2
+            operationId: api_get_result
             parameters:
                 -   name: resultId
                     in: path
@@ -427,7 +397,7 @@ paths:
             tags:
                 - Results
             summary: 'Update Result'
-            operationId: cb2b4a7b8312dc21476dc5f6cbe02041
+            operationId: api_update_result
             parameters:
                 -
                     name: resultId
@@ -479,7 +449,7 @@ paths:
             tags:
                 - Results
             summary: 'Delete Result'
-            operationId: f854892b4bbaf3ec91e7817dd3a75547
+            operationId: api_delete_result
             parameters:
                 -
                     name: resultId
@@ -505,7 +475,7 @@ paths:
             tags:
                 - Results
             summary: 'Options Result'
-            operationId: 156b64df483087a9e4d38d4d85f54121
+            operationId: api_result_options
             parameters:
                 -
                     name: resultId
@@ -518,32 +488,6 @@ paths:
             responses:
                 '204':
                     description: 'No Content'
-            security:
-                -
-                    MiWApiSecurity: []
-        head:
-            tags:
-                - Results
-            summary: 'Get Head Result'
-            operationId: 7dcc1cb39a229c47e4c1313a22a1478e
-            parameters:
-                -
-                    name: resultId
-                    in: path
-                    description: 'Numeric ID of the result'
-                    required: true
-                    schema:
-                        type: integer
-                        format: int64
-            responses:
-                '200':
-                    description: OK
-                '404':
-                    $ref: '#/components/responses/404_Resource_Not_Found_Response'
-                '401':
-                    $ref: '#/components/responses/401_Unauthorized_Response'
-                '403':
-                    $ref: '#/components/responses/403_Forbidden_Response'
             security:
                 -
                     MiWApiSecurity: []
