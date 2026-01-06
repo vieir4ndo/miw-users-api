@@ -6,6 +6,7 @@ use App\Dtos\ResultDto;
 use App\Entity\Result;
 use App\Entity\User;
 use App\Utility\Utils;
+use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -55,11 +56,20 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
         if (!in_array(Result::RESULT_ATTR, $postData->keys(), true) ||
             !in_array(Result::TIME_ATTR, $postData->keys(), true) ||
             empty($postData->get(Result::RESULT_ATTR)) || empty($postData->get(Result::TIME_ATTR))) {
-            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Missing paramethers", $format);
+            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Result and time are required", $format);
+        }
+
+        if (!is_numeric($postData->get(Result::RESULT_ATTR))){
+            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Result must be a number", $format);
+        }
+
+        $date = DateTime::createFromFormat('Y-m-d H:i:s', $postData->get(Result::TIME_ATTR));
+        if ($date === false) {
+            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Invalid time format", $format);
         }
 
         if (in_array(Result::USER_ATTR, $postData->keys(), true) && $isAdmin != null) {
-            return Utils::errorMessage(Response::HTTP_FORBIDDEN, null, $format);
+            return Utils::errorMessage(Response::HTTP_FORBIDDEN, "Only admins can specify a user ID when creating results. If you’re not an admin, just omit this parameter and the result will be created for your own account", $format);
         }
 
         $user_exist = !empty($postData->get(Result::USER_ATTR)) ? $this->entityManager
@@ -124,7 +134,7 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
 
         $isAdmin = $this->checkRoleAdmin($format);
         if ($this->getUser()->getId() != $result->getUserId() && $isAdmin != null) {
-            return Utils::errorMessage(Response::HTTP_FORBIDDEN, null, $format);
+            return Utils::errorMessage(Response::HTTP_FORBIDDEN, "Only admins can update results that belong to a different user account", $format);
         }
 
         $postData = $request->getPayload();
@@ -132,7 +142,16 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
         if (!in_array(Result::RESULT_ATTR, $postData->keys(), true) ||
             !in_array(Result::TIME_ATTR, $postData->keys(), true) ||
             empty($postData->get(Result::RESULT_ATTR)) || empty($postData->get(Result::TIME_ATTR))) {
-            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Missing paramethers", $format);
+            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Result and time are required", $format);
+        }
+
+        if (!is_numeric($postData->get(Result::RESULT_ATTR))){
+            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Result must be a number", $format);
+        }
+
+        $date = DateTime::createFromFormat('Y-m-d H:i:s', $postData->get(Result::TIME_ATTR));
+        if ($date === false) {
+            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Invalid time format", $format);
         }
 
         $user_exist = !empty($postData->get(Result::USER_ATTR)) ? $this->entityManager
