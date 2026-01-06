@@ -33,6 +33,10 @@
             <file>src/Kernel.php</file>
             <directory>src/Repository</directory>
             <directory>src/Command</directory>
+            <directory>src/Dtos</directory>
+            <directory>src/EventListener</directory>
+            <directory>src/Security</directory>
+            <directory>src/Utility</directory>
         </exclude>
     </source>
 

@@ -10,6 +10,7 @@
 namespace App\Tests\Entity;
 
 use App\Entity\User;
+use Doctrine\Common\Collections\Collection;
 use Exception;
 use Faker\Factory as FakerFactoryAlias;
 use Faker\Generator as FakerGeneratorAlias;
@@ -113,5 +114,41 @@ class UserTest extends TestCase
             $role,
             self::$usuario->getRoles()
         );
+    }
+
+    public function testCreateFromPayloadAndJsonSerialize(): void
+    {
+        $payload = ['id' => 42, 'roles' => ['ROLE_ADMIN']];
+        $user = User::createFromPayload('admin@example.org', $payload);
+
+        $this->assertInstanceOf(User::class, $user);
+        $this->assertSame(42, $user->getId());
+        $this->assertSame('admin@example.org', $user->getUserIdentifier());
+
+        $json = $user->jsonSerialize();
+        $this->assertArrayHasKey('Id', $json);
+        $this->assertSame(42, $json['Id']);
+        $this->assertArrayHasKey('email', $json);
+        $this->assertSame('admin@example.org', $json['email']);
+        $this->assertArrayHasKey('roles', $json);
+        $this->assertContains('ROLE_ADMIN', $json['roles']);
+        $this->assertContains('ROLE_USER', $json['roles']); // garantia de ROLE_USER sempre presente
+    }
+
+    public function testUpgradePasswordIsNoop(): void
+    {
+        $user = new User('u@e', 'oldhash');
+        $this->assertSame('oldhash', $user->getPassword());
+
+        $user->upgradePassword($user, 'newhash');
+        $this->assertSame('oldhash', $user->getPassword());
+    }
+
+    public function testGetResultsReturnsCollectionInitiallyEmpty(): void
+    {
+        $user = new User();
+        $results = $user->getResults();
+
+        $this->assertCount(0, $results);
     }
 }
