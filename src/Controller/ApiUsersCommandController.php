@@ -105,6 +105,20 @@ class ApiUsersCommandController extends AbstractController implements ApiUsersCo
             return Utils::errorMessage(Response::HTTP_UNPROCESSABLE_ENTITY, null, $format);
         }
 
+        if (!filter_var($postData->get(User::EMAIL_ATTR), FILTER_VALIDATE_EMAIL)) {
+            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Invalid email", $format);
+        }
+
+        if (
+            strlen($postData->get(User::PASSWD_ATTR)) < 8 ||
+            !preg_match('/[A-Z]/', $postData->get(User::PASSWD_ATTR)) ||
+            !preg_match('/[a-z]/', $postData->get(User::PASSWD_ATTR)) ||
+            !preg_match('/[0-9]/', $postData->get(User::PASSWD_ATTR)) ||
+            !preg_match('/[\W_]/', $postData->get(User::PASSWD_ATTR))
+        ) {
+            return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Password must contain at least 8 characters, 1 uppercase letter, 1 lowercase letter, 1 number and 1 symbol", $format);
+        }
+
         // hay datos -> procesarlos
         $user_exist = $this->entityManager
                 ->getRepository(User::class)
@@ -191,6 +205,10 @@ class ApiUsersCommandController extends AbstractController implements ApiUsersCo
 
         // email
         if ($postData->has(User::EMAIL_ATTR)) {
+            if (!filter_var($postData->get(User::EMAIL_ATTR), FILTER_VALIDATE_EMAIL)) {
+                return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Invalid email", $format);
+            }
+
             $user_exist = $this->entityManager
                 ->getRepository(User::class)
                 ->findOneBy([ User::EMAIL_ATTR => $postData->get(User::EMAIL_ATTR) ]);
@@ -203,6 +221,15 @@ class ApiUsersCommandController extends AbstractController implements ApiUsersCo
 
         // password
         if ($postData->has(User::PASSWD_ATTR)) {
+            if (
+                strlen($postData->get(User::PASSWD_ATTR)) < 8 ||
+                !preg_match('/[A-Z]/', $postData->get(User::PASSWD_ATTR)) ||
+                !preg_match('/[a-z]/', $postData->get(User::PASSWD_ATTR)) ||
+                !preg_match('/[0-9]/', $postData->get(User::PASSWD_ATTR)) ||
+                !preg_match('/[\W_]/', $postData->get(User::PASSWD_ATTR))
+            ) {
+                return Utils::errorMessage(Response::HTTP_BAD_REQUEST, "Password must contain at least 8 characters, 1 uppercase letter, 1 lowercase letter, 1 number and 1 symbol", $format);
+            }
             // hash the password (based on the security.yaml config for the $user class)
             $hashedPassword = $this->passwordHasher->hashPassword(
                 $user,
