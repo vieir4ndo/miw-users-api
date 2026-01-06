@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Controller\ApiUsersQueryController;
 use App\Entity\User;
 use Faker\Factory as FakerFactoryAlias;
 use Generator;
@@ -10,7 +11,7 @@ use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Depends, Group};
 use Symfony\Component\HttpFoundation\{ Request, Response };
 
 #[Group('controllers')]
-#[CoversClass(\App\Controller\ApiUsersQueryController::class)]
+#[CoversClass(ApiUsersQueryController::class)]
 class ApiUsersControllerTest extends BaseTestCase
 {
     private const string RUTA_API = '/api/v1/users';
@@ -79,7 +80,7 @@ class ApiUsersControllerTest extends BaseTestCase
     {
         $p_data = [
             User::EMAIL_ATTR => self::$faker->email(),
-            User::PASSWD_ATTR => self::$faker->password(),
+            User::PASSWD_ATTR => "Senha@2026!",
             User::ROLES_ATTR => [ self::$faker->word() ],
         ];
         self::$adminHeaders = $this->getTokenHeaders(
@@ -277,7 +278,7 @@ class ApiUsersControllerTest extends BaseTestCase
         $role = self::$faker->word();
         $p_data = [
             User::EMAIL_ATTR => self::$faker->email(),
-            User::PASSWD_ATTR => self::$faker->password(),
+            User::PASSWD_ATTR => "Senha@2026!",
             User::ROLES_ATTR => [ $role ],
         ];
 

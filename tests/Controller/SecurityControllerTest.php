@@ -7,13 +7,14 @@
 
 namespace App\Tests\Controller;
 
+use App\Controller\SecurityController;
 use Faker\Factory as FakerFactoryAlias;
 use Generator;
 use PHPUnit\Framework\Attributes\{ CoversClass, DataProvider, Group };
 use Symfony\Component\HttpFoundation\{ Request, Response };
 
 #[Group('controllers')]
-#[CoversClass(\App\Controller\SecurityController::class)]
+#[CoversClass(SecurityController::class)]
 class SecurityControllerTest extends BaseTestCase
 {
 

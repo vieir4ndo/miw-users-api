@@ -5,7 +5,7 @@ namespace App\Entity;
 use App\Repository\ResultRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: ResultRepository::class)]
+#[ORM\Entity(repositoryClass: ResultRepository::class), ORM\Table(name: 'results')]
 class Result
 {
     public final const string RESULT_ATTR = 'result';
@@ -55,9 +55,9 @@ class Result
         return $this;
     }
 
-    public function getUserId() : int
+    public function getUserId() : ?int
     {
-        return $this->user->getId();
+        return ($this->user == null) ? null : $this->user->getId();
     }
 
     public function setUser(?User $user): static

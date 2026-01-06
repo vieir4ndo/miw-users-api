@@ -5,15 +5,15 @@ namespace App\Dtos;
 use App\Entity\Result;
 
 class ResultDto {
-    public int $id;
-    public int $result;
-    public string $time;
+    public ?int $id;
+    public ?int $result;
+    public ?string $time;
     public ?int $userId;
 
     public function __construct(Result $result) {
-        $this->id = $result->getId();
-        $this->result = $result->getResult();
-        $this->time = $result->getTime()->format(DATE_ATOM);
+        $this->id = $result->getId() ?? null;
+        $this->result = $result->getResult() ?? null;
+        $this->time = $result->getTime()->format(DATE_ATOM) ?? null;
         $this->userId = $result->getUserId() ?? null;
     }
 
