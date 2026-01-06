@@ -90,6 +90,21 @@ paths:
             operationId: api_users_cget
             security:
                 - MiWApiSecurity: []
+            parameters:
+                -   name: limit
+                    in: query
+                    description: 'Maximum number of users'
+                    required: false
+                    schema:
+                        type: integer
+                        format: integer
+                -   name: page
+                    in: query
+                    description: 'Page number'
+                    required: false
+                    schema:
+                        type: integer
+                        format: integer
             responses:
                 '200':
                     description: 'Array of users'
@@ -99,6 +114,9 @@ paths:
                                 type: object
                                 properties:
                                     users: { description: 'Users array', type: array, items: { $ref: '#/components/schemas/User' } }
+                                    page: { type: integer }
+                                    limit: { type: integer }
+                                    count: { type: integer }
                     headers:
                         ETag:
                             $ref: '#/components/headers/ETag'
@@ -111,6 +129,21 @@ paths:
             summary: Retrieves the collection of User resources.
             description: 'Returns all users from the system that the user has access to.'
             operationId: api_users_cget_head
+            parameters:
+                -   name: limit
+                    in: query
+                    description: 'Maximum number of users'
+                    required: false
+                    schema:
+                        type: integer
+                        format: integer
+                -   name: page
+                    in: query
+                    description: 'Page number'
+                    required: false
+                    schema:
+                        type: integer
+                        format: integer
             security:
                 - MiWApiSecurity: []
             responses:
@@ -306,6 +339,9 @@ paths:
                                 type: object
                                 properties:
                                     results: { description: 'Results array', type: array, items: { $ref: '#/components/schemas/Result' } }
+                                    page: { type: integer }
+                                    limit: { type: integer }
+                                    count: { type: integer }
                 '401':
                     $ref: '#/components/responses/401_Unauthorized_Response'
                 '403':

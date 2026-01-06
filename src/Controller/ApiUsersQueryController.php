@@ -49,23 +49,32 @@ class ApiUsersQueryController extends AbstractController implements ApiUsersQuer
     public function cgetAction(Request $request): Response
     {
         $format = Utils::getFormat($request);
+
         if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {
-            return Utils::errorMessage( // 401
+            return Utils::errorMessage(
                 Response::HTTP_UNAUTHORIZED,
                 'UNAUTHORIZED: Invalid credentials.',
                 $format
             );
         }
 
+        $page = max((int) $request->query->get('page', 1), 1);
+        $limit = max((int) $request->query->get('limit', 10), 1);
+        $offset = ($page - 1) * $limit;
+
+        $count = $this->entityManager
+            ->getRepository(User::class)
+            ->count([]);
+
         $order = strval($request->attributes->get('sort'));
+
         $users = $this->entityManager
             ->getRepository(User::class)
-            ->findBy([], [ $order => 'ASC' ]);
+            ->findBy([], [ $order => "ASC"], $limit, $offset);
 
-        // No hay usuarios?
         // @codeCoverageIgnoreStart
         if (empty($users)) {
-            return Utils::errorMessage(Response::HTTP_NOT_FOUND, null, $format);    // 404
+            return Utils::errorMessage(Response::HTTP_NOT_FOUND, null, $format);
         }
         // @codeCoverageIgnoreEnd
 
@@ -75,11 +84,17 @@ class ApiUsersQueryController extends AbstractController implements ApiUsersQuer
             return (new Response())->setNotModified(); // 304
         }
 
+        // Resposta final
         return Utils::apiResponse(
             Response::HTTP_OK,
             ($request->isMethod(Request::METHOD_GET))
-                ? [ 'users' => array_map(fn ($u) =>  ['user' => $u], $users) ]  // GET method
-                : null, // HEAD method
+                ? [
+                'users' => array_map(fn($u) => ['user' => $u], $users),
+                'page' => $page,
+                'limit' => $limit,
+                'count' => $count
+            ]
+                : null,
             $format,
             [
                 self::HEADER_CACHE_CONTROL => 'private',
@@ -87,6 +102,7 @@ class ApiUsersQueryController extends AbstractController implements ApiUsersQuer
             ]
         );
     }
+
 
     /**
      * @see ApiUsersQueryInterface::getAction()
