@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Dtos\ResultDto;
 use App\Entity\Result;
 use App\Entity\User;
 use App\Utility\Utils;
@@ -10,31 +11,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use OpenApi\Attributes as OA;
 
 /**
  * Class ApiUsersController
  *
  * @package App\Controller
  */
-#[OA\Info(
-    title: '🏛️ MiW REST api',
-    description: '[UPM] MiW REST api',
-    version: '2.1.5'
-)]
-
-#[OA\SecurityScheme(
-    securityScheme: 'bearerAuth',
-    type: 'http',
-    scheme: 'bearer',
-    bearerFormat: 'JWT',
-    description: 'JWT authorization header using the Bearer scheme. Example: "Authorization: Bearer {token}"'
-)]
-
-#[OA\Server(
-    url: 'http://127.0.0.1:8000/api/v1',
-    description: 'MiW Production server (uses live data)'
-)]
 
 #[Route(
     path: ApiResultsQueryInterface::RUTA_API,
@@ -51,33 +33,6 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
     {
     }
 
-    #[OA\Post(
-        path: ApiResultsQueryInterface::RUTA_API . '.{_format}',
-        summary: 'Create Result',
-        security: [['bearerAuth' => []]],
-        requestBody: new OA\RequestBody(
-            description: 'The data to be submitted.',
-            required: true,
-            content: [
-                new OA\JsonContent(
-                    required: ['result', 'time'],
-                    properties: [
-                        new OA\Property(property: 'result', type: 'integer', example: 10),
-                        new OA\Property(property: 'time', type: 'string', example: "2025-01-30T14:30:00"),
-                        new OA\Property(property: 'user_id', type: 'integer', example: 1),
-                    ],
-                    type: 'object'
-                )
-            ]
-        ),
-        tags: ['Results'],
-        responses: [
-            new OA\Response(response: 400, description: 'Bad Request'),
-            new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 403, description: 'Forbidden'),
-            new OA\Response(response: 201, description: 'Created'),
-        ]
-    )]
     #[Route(
         path: ".{_format}",
         name: 'post',
@@ -127,7 +82,7 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
 
         return Utils::apiResponse(
             Response::HTTP_CREATED,
-            [Result::RESULT_ATTR => $result],
+            [Result::RESULT_ATTR => new ResultDto($result)],
             $format,
             [
                 'Location' => $request->getScheme() . '://' . $request->getHttpHost() .
@@ -141,46 +96,6 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
      * @see ApiResultsCommandInterface::putAction()
      *
      */
-    #[OA\Put(
-        path: ApiResultsQueryInterface::RUTA_API . "/{resultId}.{_format}",
-        summary: 'Update Result',
-        security: [['bearerAuth' => []]],
-        requestBody: new OA\RequestBody(
-            description: 'The data to be submitted.',
-            required: true,
-            content: [
-                new OA\JsonContent(
-                    required: ['result', 'time'],
-                    properties: [
-                        new OA\Property(property: 'result', type: 'integer', example: 10),
-                        new OA\Property(property: 'time', type: 'string', example: "2025-01-30T14:30:00"),
-                        new OA\Property(property: 'user_id', type: 'integer', example: 1),
-                    ],
-                    type: 'object'
-                )
-            ]
-        ),
-        tags: ['Results'],
-        parameters: [
-            new OA\Parameter(
-                name: "resultId",
-                description: "Numeric ID of the result",
-                in: "path",
-                required: true,
-                schema: new OA\Schema(
-                    type: "integer",
-                    format: "int64"
-                )
-            )
-        ],
-        responses: [
-            new OA\Response(response: 400, description: 'Bad Request'),
-            new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 403, description: 'Forbidden'),
-            new OA\Response(response: 404, description: 'Not Found'),
-            new OA\Response(response: 200, description: 'OK'),
-        ]
-    )]
     #[Route(
         path: "/{resultId}.{_format}",
         name: 'put',
@@ -208,7 +123,7 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
         }
 
         $isAdmin = $this->checkRoleAdmin($format);
-        if ($this->getUser()->getId() != $result->getUser()->getId() && $isAdmin != null) {
+        if ($this->getUser()->getId() != $result->getUserId() && $isAdmin != null) {
             return Utils::errorMessage(Response::HTTP_FORBIDDEN, null, $format);
         }
 
@@ -239,7 +154,7 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
 
         return Utils::apiResponse(
             200,
-            [Result::RESULT_ATTR => $result],
+            [Result::RESULT_ATTR => new ResultDto($result)],
             $format
         );
     }
@@ -247,30 +162,6 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
     /**
      * @see ApiResultsCommandInterface::deleteAction()
      */
-    #[OA\Delete(
-        path: ApiResultsQueryInterface::RUTA_API . "/{resultId}.{_format}",
-        summary: 'Delete Result',
-        security: [['bearerAuth' => []]],
-        tags: ['Results'],
-        parameters: [
-            new OA\Parameter(
-                name: "resultId",
-                description: "Numeric ID of the result",
-                in: "path",
-                required: true,
-                schema: new OA\Schema(
-                    type: "integer",
-                    format: "int64"
-                )
-            )
-        ],
-        responses: [
-            new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 403, description: 'Forbidden'),
-            new OA\Response(response: 404, description: 'Not Found'),
-            new OA\Response(response: 204, description: 'No Content'),
-        ]
-    )]
     #[Route(
         path: "/{resultId}.{_format}",
         name: 'delete',
@@ -298,7 +189,7 @@ class ApiResultsCommandController extends AbstractController implements ApiResul
         }
 
         $isAdmin = $this->checkRoleAdmin($format);
-        if ($this->getUser()->getId() != $result->getUser()->getId() && $isAdmin != null) {
+        if ($this->getUser()->getId() != $result->getUserId() && $isAdmin != null) {
             return Utils::errorMessage(Response::HTTP_FORBIDDEN, null, $format);
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Dtos\ResultDto;
 use App\Entity\Result;
 use App\Utility\Utils;
 use Doctrine\ORM\EntityManagerInterface;
@@ -9,7 +10,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use OpenApi\Attributes as OA;
 
 /**
  * Class ApiResultsQueryController
@@ -35,100 +35,13 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
      *
      * @throws JsonException
      */
-    #[OA\Get(
-        path: ApiResultsQueryInterface::RUTA_API . '.{_format}',
-        summary: 'Get Results',
-        security: [['bearerAuth' => []]],
-        tags: ['Results'],
-        parameters: [
-            new OA\Parameter(
-                name: "sort",
-                description: "Sort order of the results ASC / DESC",
-                in: "path",
-                required: false,
-                schema: new OA\Schema(
-                    type: "string",
-                    format: "string",
-                )
-            ),
-            new OA\Parameter(
-                name: "limit",
-                description: "Maximum number of results",
-                in: "path",
-                required: false,
-                schema: new OA\Schema(
-                    type: "integer",
-                    format: "integer",
-                )
-            ),
-            new OA\Parameter(
-                name: "page",
-                description: "Page number",
-                in: "path",
-                required: false,
-                schema: new OA\Schema(
-                    type: "integer",
-                    format: "integer",
-                )
-            )
-        ],
-        responses: [
-            new OA\Response(response: 200, description: "OK"),
-            new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 403, description: 'Forbidden'),
-        ]
-    )]
-    #[OA\Head(
-        path: ApiResultsQueryInterface::RUTA_API . '.{_format}',
-        summary: 'Get Results',
-        security: [['bearerAuth' => []]],
-        tags: ['Results'],
-        parameters: [
-            new OA\Parameter(
-                name: "sort",
-                description: "Sort order of the results ASC / DESC",
-                in: "path",
-                required: false,
-                schema: new OA\Schema(
-                    type: "string",
-                    format: "string",
-                )
-            ),
-            new OA\Parameter(
-                name: "limit",
-                description: "Maximum number of results",
-                in: "path",
-                required: false,
-                schema: new OA\Schema(
-                    type: "integer",
-                    format: "integer",
-                )
-            ),
-            new OA\Parameter(
-                name: "page",
-                description: "Page number",
-                in: "path",
-                required: false,
-                schema: new OA\Schema(
-                    type: "integer",
-                    format: "integer",
-                )
-            )
-        ],
-        responses: [
-            new OA\Response(response: 200, description: "OK"),
-            new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 403, description: 'Forbidden'),
-        ]
-    )]
     #[Route(
-        path: ".{_format}/{sort?id}",
+        path: ".{_format}",
         name: 'cget',
         requirements: [
-            'sort' => "id",
             '_format' => "json|xml"
         ],
-        defaults: [ '_format' => 'json', 'sort' => 'id' ],
+        defaults: [ '_format' => 'json' ],
         methods: [ Request::METHOD_GET, Request::METHOD_HEAD ],
     )]
     public function cgetAction(Request $request): Response
@@ -142,22 +55,33 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
             );
         }
 
-        $order = strval($request->attributes->get('sort'));
+        $order = strtolower($request->query->get('order', 'asc'));
+
+        if (!in_array($order, ['asc', 'desc'])) {
+            $order = 'asc';
+        }
 
         $page = (int) $request->query->get('page', 1);
         $limit = (int) $request->query->get('limit', 10); // Limite padrão de 10 resultados por página
         $offset = ($page - 1) * $limit;
+        $count = 0;
 
         $isAdmin = $this->checkRoleAdmin($format);
 
-        if ($isAdmin !== null) {
+        if ($isAdmin == null) {
+            $count = $this->entityManager
+                ->getRepository(Result::class)
+                ->count([]);
             $results = $this->entityManager
                 ->getRepository(Result::class)
-                ->findBy([], [$order => 'ASC'], $limit, $offset);
+                ->findBy([], ['id' => $order], $limit, $offset);
         } else {
+            $count = $this->entityManager
+                ->getRepository(Result::class)
+                ->count(['user' => $this->getUser()]);
             $results = $this->entityManager
                 ->getRepository(Result::class)
-                ->findBy(['user' => $this->getUser()], [$order => 'ASC'], $limit, $offset);
+                ->findBy(['user' => $this->getUser()],['id' => $order], $limit, $offset);
         }
 
         if (empty($results)) {
@@ -167,7 +91,12 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
         return Utils::apiResponse(
             Response::HTTP_OK,
             ($request->isMethod(Request::METHOD_GET))
-                ? [ 'results' => array_map(fn ($u) =>  ['results' => $u], $results) ]  // GET method
+                ? [
+                    'results' => array_map(fn ($u) =>  ['result' => $u], ResultDto::createFromResultArray($results)),
+                    'page' => $page,
+                    'limit' => $limit,
+                    'count' => $count
+                ]
                 : null,
             $format,
             [
@@ -181,30 +110,6 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
      *
      * @throws JsonException
      */
-    #[OA\Get(
-        path: ApiResultsQueryInterface::RUTA_API . '/{resultId}.{_format}',
-        summary: 'Get Result',
-        security: [['bearerAuth' => []]],
-        tags: ['Results'],
-        responses: [
-            new OA\Response(response: 200, description: "OK"),
-            new OA\Response(response: 404, description: 'Not Found'),
-            new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 403, description: 'Forbidden'),
-        ]
-    )]
-    #[OA\Head(
-        path: ApiResultsQueryInterface::RUTA_API . '/{resultId}.{_format}',
-        summary: 'Get Head Result',
-        security: [['bearerAuth' => []]],
-        tags: ['Results'],
-        responses: [
-            new OA\Response(response: 200, description: "OK"),
-            new OA\Response(response: 404, description: 'Not Found'),
-            new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 403, description: 'Forbidden'),
-        ]
-    )]
     #[Route(
         path: "/{resultId}.{_format}",
         name: 'get',
@@ -236,14 +141,14 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
         }
         $isAdmin = $this->checkRoleAdmin($format);
 
-        if ($result->getUser()->getId() !== $this->getUser()->getId() && $isAdmin != null) {
+        if ($result->getUserId() !== $this->getUser()->getId() && $isAdmin != null) {
             return Utils::errorMessage(Response::HTTP_FORBIDDEN, null, $format);
         }
 
         return Utils::apiResponse(
             Response::HTTP_OK,
             ($request->isMethod(Request::METHOD_GET))
-                ? [ Result::RESULT_ATTR => $result ]  // GET method
+                ? [ Result::RESULT_ATTR => new ResultDto($result) ]  // GET method
                 : null,                         // HEAD method
             $format,
             [
@@ -257,15 +162,6 @@ class ApiResultsQueryController extends AbstractController implements ApiResults
     /**
      * @see ApiResultsQueryController::optionsAction()
      */
-    #[OA\Options(
-        path: ApiResultsQueryInterface::RUTA_API . '/{resultId}.{_format}',
-        summary: 'Options Result',
-        security: [['bearerAuth' => []]],
-        tags: ['Results'],
-        responses: [
-            new OA\Response(response: 204, description: "No Content"),
-        ]
-    )]
     #[Route(
         path: "/{resultId}.{_format}",
         name: 'options',

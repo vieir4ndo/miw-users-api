@@ -55,9 +55,9 @@ class Result
         return $this;
     }
 
-    public function getUser(): ?User
+    public function getUserId() : int
     {
-        return $this->user;
+        return $this->user->getId();
     }
 
     public function setUser(?User $user): static
