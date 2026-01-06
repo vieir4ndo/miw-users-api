@@ -437,7 +437,7 @@ paths:
             tags:
                 - Results
             summary: 'Update Result'
-            description: 'Updates the result identified by `resultId` as long as the current user has access to it. If user is admin, can update any result.'
+            description: 'Updates the result identified by `resultId` as long as the current user has access to it. If user is admin, can update any result and also the user ID associated to the result.'
             operationId: api_update_result
             parameters:
                 -
