@@ -5,6 +5,7 @@
 
 # User-specific stuff
 /.idea/
+/docs/
 
 ###> symfony/framework-bundle ###
 /.env.local
